@@ -83,7 +83,7 @@ class TelegramBot{
 			return $this->send('sendMessage', array(
 				'chat_id' => $to,
 				'text' => $cont,
-				'parse_mode' => 'Markdown',
+				'parse_mode' => 'MarkdownV2',
 				'disable_web_page_preview' => true
 			));
 		}
@@ -119,7 +119,6 @@ class TelegramBot{
 		curl_setopt($c, CURLOPT_POSTFIELDS, $postarray );
 		$response = curl_exec($c);
 		$code = curl_getinfo($c, CURLINFO_HTTP_CODE);
-		curl_close( $c );
 
 		if( $response !== false ){
 			$this->json = json_decode( $response, true );
