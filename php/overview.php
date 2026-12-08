@@ -15,7 +15,7 @@ class Overview{
 		$this->a[$to][] = array(
 			'subject' => TelegramBot::cleanHeaderField( $subject ),
 			'from' => TelegramBot::cleanHeaderField( $from ),
-			'tag' => $tag
+			'tag' => TelegramBot::cleanHeaderField( $tag )
 		);
 	}
 
@@ -27,7 +27,7 @@ class Overview{
 			$count = 0;
 
 			foreach( $msg as $v ){
-				$n = '- ' . $v['tag'] . ' *' . $v['subject'] .'* _'. $v['from'] .'_ '. "\n";
+				$n = '\- ' . $v['tag'] . ' *' . $v['subject'] .'* _'. $v['from'] .'_ '. "\n";
 
 				if(mb_strlen($cont . $n) > 4096){
 					$r = $telebot->sendMessage( $cont, $to );
