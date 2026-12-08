@@ -15,9 +15,9 @@ function sendtelegram( $to, $mail, $tag = '' ){
 	$fro = TelegramBot::cleanHeaderField( $mail['from'] );
 	$r = $telebot->sendMessage(
 		mb_convert_encoding(
-				'*' . ( empty( $tag ) ? '' : $tag . ' ' ) . $sub . '* _' . $fro . '_' . "\n\n" . $cont,
-				'UTF-8',
-				'UTF-8'
+				'*' . ( empty( $tag ) ? '' : TelegramBot::cleanHeaderField( $tag ) . ' ' )
+					. $sub . '* _' . $fro . '_' . "\n\n" . $cont,
+				'UTF-8', 'UTF-8'
 			),
 		$to
 	);
@@ -35,14 +35,24 @@ class TelegramBot{
 			$dec = $dec[0];
 			$f = ( $dec->charset != 'default' ) ? mb_convert_encoding( $dec->text , 'utf-8', $dec->charset ) : $dec->text;
 		}
-		return str_replace( ['[','*','_','[',']','(',')','`',']'], '', $f );
+		$f = str_replace(
+			[ '\\', '*',  '[',  ']',  '(',  ')',  '+',  '-',  '=',  '.',  '!'],
+			[   '', '\*', '\[', '\]', '\(', '\)', '\+', '\-', '\=', '\.', '\!'],
+			$f
+		);
+		return str_replace(['_', '~', '`', '>', '#', '|', '{', '}',], '', $f );
 	}
 
 	/**
 	 * Makes $cont (e.g html) to telegram sendable code
 	 */
 	public static function parseHTMLToTelegram($cont){
-		$cont = str_replace( ['[','*','_','[',']','(',')','`',']'], ['\[','\*','\_','\[','\]','\(','\)','\`','\]'], $cont );
+		// escape all special markdown chars, that will be used by preg_ below
+		$cont = str_replace(
+			[   '\\',  '_',  '*',  '[',  ']',  '(',  ')',  '`'],
+			[ '\\\\', '\_', '\*', '\[', '\]', '\(', '\)', '\`'],
+			$cont
+		);	
 		$cont = preg_replace( //allowed html part to markdown
 			array(
 				'/<(?:i|(?:em))(?:[^>]*)>([^[^<\/]]*)<\/(?:i|(?:em))>/',
@@ -60,7 +70,14 @@ class TelegramBot{
 			),
 			$cont
 		);
-		return strip_tags( $cont, ''); // html cleanup
+		// html cleanup
+		$cont = strip_tags( $cont, ''); 
+		// escape the remaining special ones
+		return str_replace(
+			[ '~',  '>',  '#',  '+',  '-',  '=',  '|',  '{',  '}',  '.',  '!'],
+			[ '\~', '\>', '\#', '\+', '\-', '\=', '\|', '\{', '\}', '\.', '\!'],
+			$cont
+		);	  
 	}
 	
 	/**
